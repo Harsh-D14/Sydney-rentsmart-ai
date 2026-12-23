@@ -5,6 +5,7 @@ import {
   getPostcodeAreas,
   getSuburbByKey,
   getSuburbByPostcode,
+  rentWindowMonths,
   isRealSuburbName,
   medianRentKey,
   resolveWorkplace,
@@ -101,7 +102,7 @@ describe("getPostcodeAreas", () => {
     for (const area of areas) {
       expect(area.low_sample, area.postcode).toBe(area.total_bonds < LOW_SAMPLE_BOND_THRESHOLD);
     }
-    expect(areas.filter((a) => a.low_sample)).toHaveLength(10);
+    expect(areas.filter((a) => a.low_sample)).toHaveLength(9);
   });
 
   it("carries the postcode's bond count, so totals match the raw file", () => {
@@ -109,7 +110,7 @@ describe("getPostcodeAreas", () => {
     for (const rows of rawByPostcode.values()) rawTotal += rows[0].total_bonds;
     const areaTotal = areas.reduce((sum, a) => sum + a.total_bonds, 0);
     expect(areaTotal).toBe(rawTotal);
-    expect(areaTotal).toBe(1_129_892);
+    expect(areaTotal).toBe(1_328_951);
   });
 
   it("relies on figures being identical on every row of a postcode (true of the data)", () => {
@@ -133,6 +134,14 @@ describe("getSuburbByKey / getSuburbByPostcode", () => {
   it("gives the representative row for a postcode", () => {
     expect(getSuburbByPostcode("2150")?.suburb_key).toBe("Parramatta_2150");
     expect(getSuburbByPostcode("9999")).toBeUndefined();
+  });
+});
+
+describe("rentWindowMonths", () => {
+  it("is 12 months by default and wider where few bonds were lodged", () => {
+    expect(rentWindowMonths("2150", "median_rent_2bed")).toBe(12);
+    expect(rentWindowMonths("2000", "median_rent_4bed")).toBe(24);
+    expect(rentWindowMonths("2000", "median_rent_5+bed")).toBe(0); // every month
   });
 });
 

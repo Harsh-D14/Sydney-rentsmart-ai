@@ -174,7 +174,7 @@ export function useCommute(
 // Section
 // ---------------------------------------------------------------------------
 
-const CARD = "rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm";
+const CARD = "rounded-xl border border-slate-200/80 bg-card p-5";
 const CARD_TITLE = "mb-3 flex items-center gap-2 text-sm font-semibold text-primary";
 
 export function CommuteSection({
@@ -218,13 +218,13 @@ export function CommuteSection({
       {loading ? (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm"
+          className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-card p-6"
         >
           <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-200 border-t-primary" />
           <span className="text-sm text-slate-500">Calculating route...</span>
         </div>
       ) : nothingToShow ? (
-        <p className="rounded-xl border border-slate-200/80 bg-white p-6 text-sm text-slate-500 shadow-sm">
+        <p className="rounded-xl border border-slate-200/80 bg-card p-6 text-sm text-slate-500">
           Commute times aren&apos;t available right now.
         </p>
       ) : (

@@ -1,5 +1,6 @@
 import suburbData from "@/data/sydney_suburbs.json";
 import stationData from "@/data/train_stations.json";
+import windowData from "@/data/rent_windows.json";
 import { haversineKm } from "@/lib/geo";
 
 // ---------------------------------------------------------------------------
@@ -213,6 +214,21 @@ const REPRESENTATIVE_OVERRIDES: Readonly<Record<string, string>> = {
 const suburbs = suburbData as Record<string, Suburb>;
 
 export const LOW_SAMPLE_BOND_THRESHOLD = 100;
+
+/** Months the current medians cover, e.g. "2025-12" to "2026-11". */
+export const RENT_PERIOD = { from: windowData.recent_from, to: windowData.recent_to };
+
+const USUAL_WINDOW_MONTHS = 12;
+const windowExceptions = windowData.exceptions as Record<string, Record<string, number>>;
+
+/**
+ * How many months of bonds are behind a median. Usually 12; wider where fewer
+ * than 30 bonds were lodged in that time. 0 means every month since 2021.
+ */
+export function rentWindowMonths(postcode: string, field: RentField): number {
+  const months = windowExceptions[postcode]?.[field.replace("median_rent_", "")];
+  return months ?? USUAL_WINDOW_MONTHS;
+}
 
 function getAllSuburbs(): Suburb[] {
   return Object.values(suburbs);

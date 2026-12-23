@@ -9,6 +9,7 @@ import {
   MapPin,
   ArrowUpDown,
 } from "lucide-react";
+import HeroDots from "@/components/HeroDots";
 import { stressBand } from "@/lib/stress";
 import { estimateCommuteMinutes } from "@/lib/geo";
 
@@ -40,7 +41,7 @@ const DATA_SOURCES = [
   {
     title: "NSW Fair Trading Rental Bond Data",
     description:
-      "About 1.1 million rental bond lodgements across 237 Greater Sydney postcodes from 2021 to 2025. Includes weekly rent, postcode, dwelling type, and bedroom count for every new rental agreement lodged with NSW Fair Trading.",
+      "1.3 million rental bond lodgements across 237 Greater Sydney postcodes, from January 2021 to November 2026. Includes weekly rent, postcode, dwelling type, and bedroom count for every new rental agreement lodged with NSW Fair Trading.",
     href: "https://www.fairtrading.nsw.gov.au/about-fair-trading/rental-bond-data",
     icon: Home,
   },
@@ -54,7 +55,7 @@ const DATA_SOURCES = [
   {
     title: "Transport for NSW Open Data",
     description:
-      "Train, metro, light rail and ferry stop locations across the Sydney network, used for the nearest-station distances and the stations on the map. Public transport journey times on the suburb page come from the Transport for NSW Trip Planner.",
+      "Train, metro, light rail and ferry stop locations across the Sydney network, with the Southwest Metro that opened on 30 October 2026, used for the nearest-station distances and the stations on the map. Public transport journey times on the suburb page come from the Transport for NSW Trip Planner.",
     href: "https://opendata.transport.nsw.gov.au/",
     icon: Train,
   },
@@ -80,14 +81,15 @@ const DATA_SOURCES = [
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/40 to-orange-50/30">
+    <div className="min-h-screen bg-page">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-primary-dark via-primary to-primary-light">
-        <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-20">
-          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+      <div className="relative overflow-hidden bg-space">
+        <HeroDots />
+        <div className="relative mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-20">
+          <h1 data-dots-clear className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
             About Sydney Rent<span className="text-accent">Smart</span> AI
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-blue-100/90 sm:text-lg">
+          <p data-dots-beside className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-space-soft sm:text-lg">
             An open-data-powered tool helping Sydney renters make informed
             decisions about where to live, based on real government data.
           </p>
@@ -104,8 +106,9 @@ export default function AboutPage() {
           </h2>
           <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 sm:text-base">
             <p>
-              Sydney RentSmart AI summarises about <strong>1.1 million rental
-              bond lodgements</strong> from NSW Fair Trading (2021&ndash;2025)
+              Sydney RentSmart AI summarises <strong>1.3 million rental
+              bond lodgements</strong> from NSW Fair Trading (January 2021 to
+              November 2026)
               across <strong>237 Greater Sydney postcodes</strong>, and
               combines them with <strong>ABS Census 2021 household income
               data</strong>, to help renters find areas that fit what they can
@@ -118,10 +121,16 @@ export default function AboutPage() {
               alongside. Every suburb in a postcode shares the same rent
               figures.
             </p>
+            <p>
+              The rents you see are <strong>recent</strong>: the median of bonds
+              lodged from December 2025 to November 2026. Where fewer than 30
+              were lodged for a dwelling size, the figure looks further back,
+              and the page says so.
+            </p>
             <p>There are two ways to search:</p>
             <ul className="space-y-2">
               <li className="flex gap-2">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                 <span>
                   <strong>Rent budget.</strong> Enter the most you want to pay
                   in rent (per person, if you are sharing). You get the areas
@@ -130,7 +139,7 @@ export default function AboutPage() {
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                 <span>
                   <strong>Income.</strong> Enter your income before tax. Each
                   area shows the share of that income its median rent would
@@ -156,7 +165,7 @@ export default function AboutPage() {
 
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             {/* Card: Affordability */}
-            <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <div className="rounded-xl border border-slate-200/80 bg-card p-5">
               <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
                 <Shield className="h-4 w-4" />
                 The 30% Rule
@@ -182,7 +191,7 @@ export default function AboutPage() {
             </div>
 
             {/* Card: Recommendations */}
-            <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <div className="rounded-xl border border-slate-200/80 bg-card p-5">
               <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
                 <BarChart3 className="h-4 w-4" />
                 How Recommendations Work
@@ -223,7 +232,7 @@ export default function AboutPage() {
             </div>
 
             {/* Card: Ranking */}
-            <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <div className="rounded-xl border border-slate-200/80 bg-card p-5">
               <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
                 <ArrowUpDown className="h-4 w-4" />
                 Ranking the Results
@@ -257,7 +266,7 @@ export default function AboutPage() {
             </div>
 
             {/* Card: Postcode areas and sample size */}
-            <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <div className="rounded-xl border border-slate-200/80 bg-card p-5">
               <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
                 <MapPin className="h-4 w-4" />
                 Postcode Areas &amp; Small Samples
@@ -276,7 +285,7 @@ export default function AboutPage() {
             </div>
 
             {/* Card: Commute */}
-            <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+            <div className="rounded-xl border border-slate-200/80 bg-card p-5">
               <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
                 <Train className="h-4 w-4" />
                 Commute Estimates
@@ -333,15 +342,15 @@ export default function AboutPage() {
                 href={src.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex gap-4 rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+                className="group flex gap-4 rounded-xl border border-slate-200/80 bg-card p-5 transition-shadow"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-solid group-hover:text-on-solid">
                   <src.icon className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
                     {src.title}
-                    <ExternalLink className="h-3 w-3 shrink-0 text-slate-300 transition-colors group-hover:text-accent" />
+                    <ExternalLink className="h-3 w-3 shrink-0 text-slate-300 transition-colors group-hover:text-primary" />
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-500">
                     {src.description}
@@ -377,7 +386,9 @@ export default function AboutPage() {
             </li>
             <li className="flex gap-2">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400" />
-              Census income data is from 2021 and may not reflect current incomes.
+              Census income data is from 2021, while rents are from 2025 and 2026.
+              Incomes have moved since, so the area rent stress on suburb pages
+              reads higher than it would with current incomes.
             </li>
             <li className="flex gap-2">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400" />

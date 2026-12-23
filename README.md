@@ -24,7 +24,10 @@ Built for the Western Sydney AI Summit at WSTI.
 
 **Postcode-level data.** The rent, bond and income figures are measured per
 postcode. `src/data/sydney_suburbs.json` holds 886 suburb rows covering 237
-postcodes and 1,129,892 bond lodgements (about 1.1 million) from 2021 to 2025.
+postcodes and 1,328,951 bond lodgements (about 1.3 million) from January 2021 to November 2026.
+Median rents use the last 12 months (December 2025 to November 2026). Where
+fewer than 30 bonds were lodged for a figure it looks back 24 months, then 36,
+then to 2021: `src/data/rent_windows.json` lists those, and the app labels them.
 Every suburb sharing a postcode carries the same figures, so results are
 grouped to one entry per postcode, named after a representative suburb and
 placed at the mean of that postcode's suburb coordinates
@@ -59,6 +62,15 @@ fallback. If neither driving service is configured or answers, the response
 carries an estimate derived from straight-line distance, marked
 `is_estimate: true`.
 
+## Display modes
+
+Light, dark and high contrast are one set of colour names with three sets of
+values, in `src/app/globals.css`. The Display button in the top bar saves the
+choice in the browser; "Match my device" follows the system setting. In high
+contrast each map circle also carries a number, so rent is never shown by
+colour alone. Use the names (`bg-card`, `text-primary`, `bg-solid`) in
+components, not fixed colours.
+
 ## Data sources
 
 Bundled data, as listed on the app's About page:
@@ -85,14 +97,14 @@ Services called at run time or build time:
 
 ## Data provenance and limits
 
-- **The rent dataset cannot be regenerated from this repository.** The script
-  that produced `src/data/sydney_suburbs.json` from the raw NSW bond data is
-  not in this repo. The file is used as it is.
+- **The rent dataset cannot be regenerated from this repository.** The program
+  that builds `src/data/sydney_suburbs.json` and `src/data/rent_windows.json`
+  from the raw NSW bond files is kept outside this repo.
 - Rents are postcode-level medians of **new bond lodgements**. They do not
   cover renewals or existing tenancies and are not asking rents.
 - Household income is from the **2021 Census** and may not reflect current
   incomes.
-- Postcodes with **fewer than 100 bonds** (10 of the 237) are flagged
+- Postcodes with **fewer than 100 bonds** (9 of the 237) are flagged
   `low_sample`: their medians are unreliable. They are left out of the
   Sydney-wide median.
 - Suburb names come from a postcode dataset that also lists postal delivery

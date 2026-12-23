@@ -183,7 +183,7 @@ export default function WorkplaceCombobox({
           setActiveIndex(-1);
         }}
         onKeyDown={handleKeyDown}
-        className="h-12 w-full rounded-lg border border-slate-300 bg-slate-50 pl-10 pr-9 text-slate-900 placeholder:text-slate-400 transition-colors focus:border-accent focus:bg-white focus:ring-2 focus:ring-accent/20 focus:outline-none"
+        className="h-12 w-full rounded-lg border border-slate-300 bg-slate-50 pl-10 pr-9 text-slate-900 placeholder:text-slate-400 transition-colors focus:border-primary focus:bg-card focus:ring-2 focus:ring-primary/25 focus:outline-none"
         autoComplete="off"
         maxLength={100}
       />
@@ -202,7 +202,7 @@ export default function WorkplaceCombobox({
         role="listbox"
         aria-label="Suburb suggestions"
         hidden={!expanded}
-        className="absolute top-full left-0 z-20 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+        className="absolute top-full left-0 z-20 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-slate-200 bg-card py-1"
       >
         {expanded &&
           options.map((option, index) => (

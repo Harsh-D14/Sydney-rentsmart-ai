@@ -228,7 +228,7 @@ export default function ResultsPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50/40 to-orange-50/30">
+        <div className="flex min-h-screen items-center justify-center bg-page">
           <div className="flex flex-col items-center gap-3">
             <span className="h-10 w-10 animate-spin rounded-full border-3 border-slate-200 border-t-primary" />
             <p className="text-sm text-slate-500">Loading results...</p>
@@ -360,7 +360,10 @@ function ResultsContent() {
   const clearFilters = () => setFacilityFilters(DEFAULT_FILTERS);
 
   const scrollToMapOnMobile = () => {
-    // Below the lg breakpoint the map sits under the cards
+    // The visitor picked this card just now, so there is no earlier place to go
+    // back to: without this, the restore below cancels the scroll to the map.
+    restoredScrollRef.current = true;
+    // Below the lg breakpoint the map sits above the cards
     if (window.innerWidth < 1024) {
       mapRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -523,8 +526,8 @@ function ResultsContent() {
   // --- Loading state ---
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/40 to-orange-50/30">
-        <header className="border-b border-slate-200 bg-white/80 backdrop-blur-sm">
+      <div className="min-h-screen bg-page">
+        <header className="border-b border-slate-200 bg-card">
           <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
             <div className="h-8 w-16 animate-pulse-soft rounded-lg bg-slate-200" />
             <div className="flex-1">
@@ -544,7 +547,7 @@ function ResultsContent() {
             {[1, 2, 3, 4, 5].map((n) => (
               <div
                 key={n}
-                className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm"
+                className="rounded-xl border border-slate-200/80 bg-card p-6"
                 style={{ animationDelay: `${n * 100}ms` }}
               >
                 <div className="mb-4 flex items-center justify-between">
@@ -573,7 +576,7 @@ function ResultsContent() {
   // --- Error state ---
   if (error) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gradient-to-br from-slate-50 via-blue-50/40 to-orange-50/30 px-6">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-page px-6">
         <div className="animate-fade-in flex flex-col items-center gap-4 text-center">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-50">
             <AlertTriangle className="h-8 w-8 text-amber-400" />
@@ -581,7 +584,7 @@ function ResultsContent() {
           <p className="text-lg font-semibold text-slate-700">{error}</p>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-light"
+            className="inline-flex items-center gap-2 rounded-lg bg-solid px-5 py-2.5 text-sm font-medium text-on-solid transition-colors hover:bg-solid-hover"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to search
@@ -594,7 +597,7 @@ function ResultsContent() {
   // --- Empty state ---
   if (!data || data.suburbs.length === 0) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gradient-to-br from-slate-50 via-blue-50/40 to-orange-50/30 px-6 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-page px-6 text-center">
         <div className="animate-fade-in flex flex-col items-center gap-4">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
             <Home className="h-8 w-8 text-slate-400" />
@@ -607,7 +610,7 @@ function ResultsContent() {
           </p>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-dark"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover"
           >
             <ArrowLeft className="h-4 w-4" />
             Adjust search
@@ -618,11 +621,11 @@ function ResultsContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/40 to-orange-50/30 pb-20">
+    <div className="min-h-screen bg-page pb-20">
       {/* ---------------------------------------------------------------- */}
       {/* Sticky header */}
       {/* ---------------------------------------------------------------- */}
-      <header className="sticky top-14 z-30 border-b border-slate-200 bg-white/80 backdrop-blur-sm">
+      <header className="sticky top-14 z-30 border-b border-slate-200 bg-page">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
           <Link
             href="/"
@@ -660,10 +663,10 @@ function ResultsContent() {
                   type="button"
                   aria-pressed={activeSort === o.value}
                   onClick={() => setSortMode(o.value)}
-                  className={`flex shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-all ${FOCUS_RING} ${
+                  className={`flex shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${FOCUS_RING} ${
                     activeSort === o.value
-                      ? "bg-[#1e3a5f] text-white shadow-sm"
-                      : "border border-[#1e3a5f]/20 bg-white text-[#1e3a5f] hover:border-[#1e3a5f] hover:bg-blue-50"
+                      ? "bg-solid text-on-solid"
+                      : "border border-primary/20 bg-card text-primary hover:border-primary hover:bg-blue-50"
                   }`}
                 >
                   {o.icon}
@@ -673,16 +676,16 @@ function ResultsContent() {
               ))}
             </div>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">{sortDescription}</p>
+          <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">{sortDescription}</p>
         </div>
       </header>
 
       {/* ---------------------------------------------------------------- */}
       {/* Main: map + cards */}
       {/* ---------------------------------------------------------------- */}
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:flex lg:gap-6">
-        {/* Cards */}
-        <main className="min-w-0 flex-1">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:gap-x-6">
+        {/* Filters and count */}
+        <div className="min-w-0">
           {/* Workplace text was sent but nothing matched it */}
           {workplaceNotFound && (
             <div
@@ -699,7 +702,7 @@ function ResultsContent() {
           {/* -------------------------------------------------------------- */}
           {/* Facility filter bar */}
           {/* -------------------------------------------------------------- */}
-          <div className="mb-4 rounded-xl border border-slate-200/80 bg-white shadow-sm">
+          <div className="mb-4 rounded-xl border border-slate-200/80 bg-card">
             {/* Mobile toggle */}
             <button
               type="button"
@@ -712,7 +715,7 @@ function ResultsContent() {
                 <SlidersHorizontal className="h-4 w-4 text-slate-400" />
                 Filter
                 {activeFilterCount > 0 && (
-                  <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-white">
+                  <span className="rounded-full bg-solid px-2 py-0.5 text-[10px] font-bold text-on-solid">
                     {activeFilterCount}
                     <span className="sr-only"> active</span>
                   </span>
@@ -760,7 +763,7 @@ function ResultsContent() {
                       key={preset.label}
                       type="button"
                       onClick={() => applyPreset(preset)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-500 transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary ${FOCUS_RING}`}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-500 transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary ${FOCUS_RING}`}
                     >
                       {preset.icon}
                       {preset.label}
@@ -770,7 +773,7 @@ function ResultsContent() {
                     <button
                       type="button"
                       onClick={clearFilters}
-                      className={`inline-flex items-center gap-1 rounded-full border border-red-200 px-3 py-1 text-xs font-medium text-red-500 transition-colors hover:bg-red-50 ${FOCUS_RING}`}
+                      className={`inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-1 text-xs font-medium text-red-500 transition-colors hover:bg-red-50 ${FOCUS_RING}`}
                     >
                       <X className="h-3 w-3" />
                       Clear All
@@ -823,7 +826,7 @@ function ResultsContent() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className={`mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 ${FOCUS_RING}`}
+                className={`mt-3 inline-flex items-center gap-1.5 rounded-lg bg-card px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 ${FOCUS_RING}`}
               >
                 <X className="h-3.5 w-3.5" />
                 Clear all filters
@@ -839,7 +842,7 @@ function ResultsContent() {
               <button
                 type="button"
                 onClick={() => setSortMode("lowest_rent")}
-                className={`mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 ${FOCUS_RING}`}
+                className={`mt-3 inline-flex items-center gap-1.5 rounded-lg bg-card px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 ${FOCUS_RING}`}
               >
                 <DollarSign className="h-3.5 w-3.5" />
                 Show all of Sydney by lowest rent
@@ -847,6 +850,37 @@ function ResultsContent() {
             </div>
           )}
 
+        </div>
+
+        {/* Map: beside the cards on a desktop, above them on a phone */}
+        <aside
+          id="map-section"
+          ref={mapRef}
+          aria-label="Map of results"
+          className="mb-4.5 scroll-mt-52 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0"
+        >
+          <div className="lg:sticky lg:top-44 overflow-hidden rounded-xl border border-slate-200/80 bg-card">
+            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-2.5">
+              <Map className="h-4 w-4 text-primary" />
+              <span className="text-xs font-semibold text-primary">
+                {sorted.length} area{sorted.length !== 1 && "s"}
+              </span>
+            </div>
+            <MapWrapper
+              heightClass="[--map-h:270px] sm:[--map-h:320px] lg:[--map-h:480px]"
+              points={mapPoints}
+              highlighted={highlightedKeys}
+              filtersActive={anyFilterActive}
+              selectedKey={selectedKey}
+              workplace={workplace}
+              rentLabel={isSharing ? "Your share" : "Median rent"}
+              onResetView={() => setSelectedKey(null)}
+            />
+          </div>
+        </aside>
+
+        {/* Cards */}
+        <div className="min-w-0">
           <div className="flex flex-col gap-4">
             {sorted.map((s, i) => (
               <AreaCard
@@ -868,7 +902,7 @@ function ResultsContent() {
           </div>
 
           {/* Summary */}
-          <div className="mt-8 animate-fade-in rounded-xl border border-slate-200/80 bg-white p-6">
+          <div className="mt-8 animate-fade-in rounded-xl border border-slate-200/80 bg-card p-6">
             <div className="flex items-center gap-2 text-sm font-semibold text-primary">
               <Home className="h-4 w-4" />
               Analysis Summary
@@ -912,36 +946,14 @@ function ResultsContent() {
                 </>
               )}
               <p className="text-xs text-slate-400">
-                Rent figures are medians for the whole postcode. Areas marked &ldquo;Limited data&rdquo; have
+                Rents are medians for the whole postcode, from bonds lodged December 2025 to
+                November 2026 unless a card says otherwise. Areas marked &ldquo;Limited data&rdquo; have
                 fewer than 100 rental bonds behind them and are listed last.
                 {hasWorkplace && " Drive times marked (est.) are estimated from straight-line distance."}
               </p>
             </div>
           </div>
-        </main>
-
-        {/* Map */}
-        <aside id="map-section" ref={mapRef} aria-label="Map of results" className="mt-6 lg:mt-0 lg:w-[380px] lg:shrink-0">
-          <div className="lg:sticky lg:top-44 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
-            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-2.5">
-              <Map className="h-4 w-4 text-primary" />
-              <span className="text-xs font-semibold text-primary">
-                {sorted.length} area{sorted.length !== 1 && "s"}
-              </span>
-            </div>
-            <div className="h-[280px] sm:h-[320px] lg:h-[480px]">
-              <MapWrapper
-                points={mapPoints}
-                highlighted={highlightedKeys}
-                filtersActive={anyFilterActive}
-                selectedKey={selectedKey}
-                workplace={workplace}
-                rentLabel={isSharing ? "Your share" : "Median rent"}
-                onResetView={() => setSelectedKey(null)}
-              />
-            </div>
-          </div>
-        </aside>
+        </div>
       </div>
     </div>
   );

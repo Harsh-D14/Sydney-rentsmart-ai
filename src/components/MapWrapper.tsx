@@ -7,7 +7,7 @@ import stationData from "@/data/train_stations.json";
 const SydneyMap = dynamic(() => import("./SydneyMap"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full w-full items-center justify-center rounded-xl bg-slate-100">
+    <div className="flex h-[var(--map-h)] w-full items-center justify-center rounded-xl bg-slate-100">
       <div className="flex flex-col items-center gap-2 text-slate-400">
         <span className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-primary" />
         <span className="text-sm">Loading map...</span>
@@ -51,6 +51,10 @@ export interface MapWrapperProps {
   route?: [number, number][] | null;   // optional routed geometry [lat,lng] to draw between selected point and workplace
   rentLabel?: string;             // what MapPoint.rent is; default "Median rent"
   onResetView?: () => void;
+  /** Sets the --map-h variable, e.g. "[--map-h:270px] lg:[--map-h:480px]". */
+  heightClass: string;
+  /** Put Reset beside the zoom buttons, for a map too short to stack them. */
+  resetBeside?: boolean;
 }
 
 export default function MapWrapper({
@@ -63,19 +67,24 @@ export default function MapWrapper({
   route,
   rentLabel,
   onResetView,
+  heightClass,
+  resetBeside,
 }: MapWrapperProps) {
   return (
-    <SydneyMap
-      points={points}
-      highlighted={highlighted}
-      filtersActive={filtersActive}
-      showStations={showStations}
-      stations={showStations ? stations : NO_STATIONS}
-      selectedKey={selectedKey}
-      workplace={workplace}
-      route={route}
-      rentLabel={rentLabel}
-      onResetView={onResetView}
-    />
+    <div className={heightClass}>
+      <SydneyMap
+        points={points}
+        highlighted={highlighted}
+        filtersActive={filtersActive}
+        showStations={showStations}
+        stations={showStations ? stations : NO_STATIONS}
+        selectedKey={selectedKey}
+        workplace={workplace}
+        route={route}
+        rentLabel={rentLabel}
+        onResetView={onResetView}
+        resetBeside={resetBeside}
+      />
+    </div>
   );
 }

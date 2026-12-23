@@ -201,7 +201,7 @@ export default function ChatBot() {
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed right-5 bottom-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-primary/30 transition-transform hover:scale-105 active:scale-95"
+          className="fixed right-5 bottom-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-solid text-on-solid transition-transform hover:scale-105 active:scale-95"
           aria-label="Open chat"
         >
           <MessageCircle className="h-6 w-6" />
@@ -219,7 +219,7 @@ export default function ChatBot() {
             onClick={() => setOpen(false)}
           />
 
-          <div className="relative flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-[600px] sm:w-[420px] sm:rounded-2xl sm:border sm:border-slate-200">
+          <div className="relative flex h-full w-full flex-col overflow-hidden bg-card shadow-2xl sm:h-[600px] sm:w-[420px] sm:rounded-2xl sm:border sm:border-slate-200">
             {/* Header */}
             <div className="flex shrink-0 items-center gap-3 bg-gradient-to-r from-primary to-primary-light px-4 py-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20">
@@ -229,7 +229,7 @@ export default function ChatBot() {
                 <p className="text-sm font-semibold text-white">
                   RentSmart AI Advisor
                 </p>
-                <p className="text-xs text-blue-100/80">
+                <p className="text-xs text-space-soft">
                   Ask me about Sydney rentals
                 </p>
               </div>
@@ -262,7 +262,7 @@ export default function ChatBot() {
                       <button
                         key={s}
                         onClick={() => sendMessage(s)}
-                        className="block w-full rounded-lg border border-slate-200 px-3 py-2 text-left text-sm text-slate-600 transition-colors hover:border-accent hover:bg-orange-50 hover:text-accent-dark"
+                        className="block w-full rounded-lg border border-slate-200 px-3 py-2 text-left text-sm text-slate-600 transition-colors hover:border-accent hover:bg-orange-50 hover:text-primary"
                       >
                         {s}
                       </button>
@@ -279,7 +279,7 @@ export default function ChatBot() {
                   <div
                     className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                       m.role === "user"
-                        ? "rounded-br-md bg-primary text-white"
+                        ? "rounded-br-md bg-solid text-on-solid"
                         : "rounded-bl-md bg-slate-100 text-slate-700"
                     }`}
                   >
@@ -322,7 +322,7 @@ export default function ChatBot() {
             </div>
 
             {/* Input */}
-            <div className="shrink-0 border-t border-slate-100 bg-white p-3">
+            <div className="shrink-0 border-t border-slate-100 bg-card p-3">
               <div className="flex items-end gap-2">
                 <textarea
                   ref={inputRef}
@@ -332,12 +332,12 @@ export default function ChatBot() {
                   placeholder="Ask about Sydney rentals..."
                   rows={1}
                   maxLength={MAX_USER_CHARS}
-                  className="max-h-24 min-h-[44px] flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:ring-1 focus:ring-primary/20 focus:outline-none"
+                  className="max-h-24 min-h-[44px] flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:bg-card focus:ring-1 focus:ring-primary/20 focus:outline-none"
                 />
                 <button
                   onClick={() => sendMessage(input)}
                   disabled={!input.trim() || streaming}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-white transition-colors hover:bg-accent-dark disabled:opacity-40"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-40"
                   aria-label="Send message"
                 >
                   <Send className="h-4 w-4" />

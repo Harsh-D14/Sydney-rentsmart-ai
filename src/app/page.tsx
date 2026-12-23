@@ -14,6 +14,7 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
+import HeroDots from "@/components/HeroDots";
 import MapWrapper, { type MapPoint } from "@/components/MapWrapper";
 import WorkplaceCombobox from "@/components/WorkplaceCombobox";
 
@@ -58,6 +59,14 @@ type SydneyMedians = Record<string, number | null | undefined>;
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
+
+const DATA_SOURCES = [
+  { what: "Rents", from: "NSW Fair Trading" },
+  { what: "Stations", from: "Transport for NSW" },
+  { what: "Incomes", from: "ABS Census" },
+] as const;
+
+const MAP_HEIGHT = "[--map-h:330px] sm:[--map-h:420px] lg:[--map-h:500px]";
 
 const STORAGE_KEY = "rentsmart_form";
 
@@ -247,33 +256,45 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/40 to-orange-50/30 pb-16">
+    <div className="min-h-screen bg-page pb-16">
       {/* ---------------------------------------------------------------- */}
       {/* Hero */}
       {/* ---------------------------------------------------------------- */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary-dark via-primary to-primary-light">
-        {/* Decorative shapes */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-white/5" />
-          <div className="absolute -bottom-32 -left-32 h-[500px] w-[500px] rounded-full bg-accent/10" />
-        </div>
+      <section className="relative overflow-hidden bg-space">
+        <HeroDots />
 
-        <div className="relative mx-auto max-w-4xl px-6 py-16 text-center sm:py-24">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm text-blue-100 backdrop-blur-sm">
-            <Home className="h-4 w-4" aria-hidden="true" />
-            Powered by NSW Government Open Data
-          </div>
-
-          <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+        <div className="relative mx-auto max-w-7xl px-4.5 pt-5.5 pb-14 sm:px-6 sm:py-20 xl:max-w-4xl xl:py-24 xl:text-center">
+          <h1
+            data-dots-clear
+            className="max-w-75 text-[37px] leading-[1.05] font-extrabold tracking-tight text-white sm:max-w-none sm:text-5xl xl:text-6xl"
+          >
             Sydney Rent
             <span className="text-accent">Smart</span> AI
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-blue-100/90 sm:text-xl">
+          <p
+            data-dots-beside
+            className="mt-3 w-[calc(100vw-206px)] text-[15.5px] leading-snug text-space-soft sm:mt-5 sm:w-auto sm:max-w-[52vw] sm:text-lg sm:leading-relaxed xl:mx-auto xl:max-w-2xl xl:text-xl xl:leading-relaxed"
+          >
             Find Sydney areas that fit what you can actually afford, using
-            about 1.1 million rental bond lodgements and ABS Census income
-            data.
+            1.3 million rental bond lodgements and ABS Census income data.
           </p>
+
+          {/* What the data is, and which office it comes from */}
+          <dl className="mt-4.5 flex justify-between sm:mt-7 sm:justify-start xl:justify-center">
+            {DATA_SOURCES.map(({ what, from }) => (
+              <div
+                key={what}
+                data-dots-clear
+                className="border-l border-space-soft/25 pl-2.5 text-left first:border-0 first:pl-0 sm:px-6.5 xl:first:pl-6.5"
+              >
+                <dt className="text-[15px] font-bold text-white sm:text-lg">{what}</dt>
+                <dd className="text-[13px] whitespace-nowrap text-space-soft sm:text-[15px]">
+                  {from}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -281,7 +302,7 @@ export default function HomePage() {
       {/* Map */}
       {/* ---------------------------------------------------------------- */}
       <section className="relative z-10 mx-auto -mt-8 max-w-5xl px-4 sm:px-6">
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl shadow-slate-200/50">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-card">
           {/* Map header */}
           <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-3">
             <Map className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -296,11 +317,10 @@ export default function HomePage() {
                   : "Loading..."}
             </span>
           </div>
-          {/* Map container */}
-          <div className="h-[320px] sm:h-[420px] lg:h-[500px]">
-            {points && points.length > 0 ? (
-              <MapWrapper points={points} />
-            ) : (
+          {points && points.length > 0 ? (
+            <MapWrapper points={points} heightClass={MAP_HEIGHT} />
+          ) : (
+            <div className={`h-[var(--map-h)] ${MAP_HEIGHT}`}>
               <div className="flex h-full items-center justify-center bg-slate-50 text-slate-400">
                 {mapFailed || points ? (
                   <p className="px-6 text-center text-sm">
@@ -314,8 +334,8 @@ export default function HomePage() {
                   />
                 )}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -469,16 +489,16 @@ function SearchForm({
       : "The 30% benchmark is measured against income before tax.";
 
   const pill = (active: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+    `rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${
       active
-        ? "bg-[#1e3a5f] text-white shadow-sm"
-        : "border border-[#1e3a5f]/20 bg-white text-[#1e3a5f] hover:border-[#1e3a5f] hover:bg-blue-50"
+        ? "bg-solid text-on-solid"
+        : "border border-primary/20 bg-card text-primary hover:border-primary hover:bg-blue-50"
     }`;
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-10"
+      className="rounded-2xl border border-slate-200/80 bg-card p-6 sm:p-10"
     >
       {/* Mode toggle */}
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Search by">
@@ -531,9 +551,9 @@ function SearchForm({
                 type="button"
                 aria-pressed={period === p.value}
                 onClick={() => update({ period: p.value })}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
+                className={`rounded-lg px-3 py-1 text-xs font-medium transition-all ${
                   period === p.value
-                    ? "bg-[#1e3a5f] text-white shadow-sm"
+                    ? "bg-solid text-on-solid"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
@@ -556,7 +576,7 @@ function SearchForm({
               }
               value={amount}
               onChange={(e) => update({ amount: formatAmount(e.target.value) })}
-              className="h-12 w-full rounded-lg border border-slate-300 bg-slate-50 pl-10 pr-9 text-slate-900 placeholder:text-slate-400 transition-colors focus:border-accent focus:bg-white focus:ring-2 focus:ring-accent/20 focus:outline-none"
+              className="h-12 w-full rounded-lg border border-slate-300 bg-slate-50 pl-10 pr-9 text-slate-900 placeholder:text-slate-400 transition-colors focus:border-primary focus:bg-card focus:ring-2 focus:ring-primary/25 focus:outline-none"
             />
             {amount && (
               <button
@@ -600,7 +620,7 @@ function SearchForm({
               disabled={sharedBeds !== null}
               aria-describedby={sharedBeds ? "bedrooms-help" : undefined}
               onChange={(e) => update({ bedrooms: e.target.value })}
-              className="h-12 w-full appearance-none rounded-lg border border-slate-300 bg-slate-50 pl-10 pr-10 text-slate-900 transition-colors focus:border-accent focus:bg-white focus:ring-2 focus:ring-accent/20 focus:outline-none disabled:cursor-not-allowed disabled:text-slate-500"
+              className="h-12 w-full appearance-none rounded-lg border border-slate-300 bg-slate-50 pl-10 pr-10 text-slate-900 transition-colors focus:border-primary focus:bg-card focus:ring-2 focus:ring-primary/25 focus:outline-none disabled:cursor-not-allowed disabled:text-slate-500"
             >
               {BEDROOM_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -655,10 +675,10 @@ function SearchForm({
                   shareBedroom: o.value === 2 ? shareBedroom : false,
                 })
               }
-              className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all ${
                 sharing === o.value
-                  ? "bg-[#1e3a5f] text-white shadow-sm"
-                  : "border border-slate-300 bg-slate-50 text-slate-600 hover:border-[#1e3a5f] hover:bg-blue-50"
+                  ? "bg-solid text-on-solid"
+                  : "border border-slate-300 bg-slate-50 text-slate-600 hover:border-primary hover:bg-blue-50"
               }`}
             >
               {o.value === 1 ? (
@@ -678,7 +698,7 @@ function SearchForm({
               type="checkbox"
               checked={shareBedroom}
               onChange={(e) => update({ shareBedroom: e.target.checked })}
-              className="h-4 w-4 rounded border-slate-300 text-[#1e3a5f] focus:ring-[#1e3a5f]/30"
+              className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary/30"
             />
             Sharing a bedroom (couples / close friends)
           </label>
@@ -716,11 +736,11 @@ function SearchForm({
         <button
           type="submit"
           disabled={searching}
-          className="flex h-13 flex-1 items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-white shadow-lg shadow-accent/25 transition-all hover:bg-accent-dark hover:shadow-accent/40 focus:ring-2 focus:ring-accent/50 focus:ring-offset-2 focus:outline-none disabled:opacity-60 disabled:shadow-none sm:h-14 sm:text-lg"
+          className="flex h-13 flex-1 items-center justify-center gap-2 rounded-lg bg-accent font-semibold text-on-accent transition-all hover:bg-accent-hover focus:ring-2 focus:ring-primary/25 focus:ring-offset-2 focus:outline-none disabled:opacity-60 sm:h-14 sm:text-lg"
         >
           {searching ? (
             <>
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-on-accent/30 border-t-on-accent" />
               Finding areas...
             </>
           ) : (
@@ -734,7 +754,7 @@ function SearchForm({
           type="button"
           aria-label="Clear the form"
           onClick={handleClear}
-          className="flex h-13 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:border-slate-400 sm:h-14"
+          className="flex h-13 items-center gap-1.5 rounded-lg border border-slate-300 bg-card px-5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:border-slate-400 sm:h-14"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           <span className="hidden sm:inline">Clear</span>

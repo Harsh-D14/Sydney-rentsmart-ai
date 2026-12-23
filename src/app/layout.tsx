@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { INIT_SCRIPT } from "@/lib/display-mode-init";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const schibsted = Schibsted_Grotesk({
+  variable: "--font-schibsted",
   subsets: ["latin"],
 });
 
@@ -39,8 +40,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-AU" className="scroll-smooth">
-      <body className={`${inter.variable} antialiased`}>
+    <html
+      lang="en-AU"
+      data-mode="light"
+      data-scroll-behavior="smooth"
+      className={`${schibsted.variable} scroll-smooth`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INIT_SCRIPT }} />
+      </head>
+      <body className="font-sans antialiased">
         <Navbar />
         <main className="min-h-[calc(100vh-3.5rem)]">{children}</main>
         <Footer />
