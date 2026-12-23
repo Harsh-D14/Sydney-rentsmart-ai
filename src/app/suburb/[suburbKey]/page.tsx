@@ -24,9 +24,11 @@ import {
   Pill,
   Stethoscope,
 } from "lucide-react";
+import HeroDots from "@/components/HeroDots";
 import MapWrapper, { type MapPoint } from "@/components/MapWrapper";
 import { isInGreaterSydney } from "@/lib/geo";
 import { roundCoord } from "@/lib/route-params";
+import { rentWindowNote } from "@/lib/rent-window";
 import { stressBand } from "@/lib/stress";
 import type { Suburb } from "@/lib/suburbs";
 import {
@@ -54,6 +56,8 @@ interface SuburbDetail {
   suburb: Suburb;
   suburb_names: string[];
   low_sample: boolean;
+  /** Months of bonds behind each median; 0 = every month since 2021. */
+  rent_windows: Record<string, number>;
   nearby_stations: StationInfo[];
   nearest_station: StationInfo | null;
   sydney_medians: Record<string, number | null | undefined>;
@@ -104,11 +108,14 @@ const BEDROOMS = [
 
 const POI_RADIUS_M = 3000;
 const STATION_RADIUS_KM = 2;
+/** The latest year in the rent trend is not finished: its bonds run to November. */
+const PART_YEAR = "2026";
+const RENT_PERIOD = "December 2025 to November 2026";
 const MAX_OTHER_SUBURBS = 4;
 const MAX_WORKPLACE_NAME_LENGTH = 80;
 
-const PAGE_BG = "bg-gradient-to-br from-slate-50 via-blue-50/40 to-orange-50/30";
-const CARD = "animate-slide-up rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm";
+const PAGE_BG = "bg-page";
+const CARD = "animate-slide-up rounded-xl border border-slate-200/80 bg-card p-6";
 const CARD_TITLE = "mb-4 flex items-center gap-2 text-sm font-semibold text-primary";
 
 // ---------------------------------------------------------------------------
@@ -152,6 +159,9 @@ function parseDetail(body: unknown): SuburbDetail | null {
       ? body.suburb_names.filter((n): n is string => typeof n === "string")
       : [],
     low_sample: body.low_sample === true,
+    rent_windows: isRecord(body.rent_windows)
+      ? (body.rent_windows as Record<string, number>)
+      : {},
     nearby_stations: Array.isArray(body.nearby_stations)
       ? body.nearby_stations.map(toStation).filter((s) => s !== null)
       : [],
@@ -215,7 +225,7 @@ function joinNames(names: string[]): string {
 /** The sentence saying which postcode the figures describe. */
 function postcodeScope(postcode: string, otherSuburbs: string[]): string {
   if (otherSuburbs.length === 0) {
-    return `Rent figures are for postcode ${postcode} as a whole.`;
+    return `Rents are medians of bonds lodged from ${RENT_PERIOD}, for postcode ${postcode} as a whole.`;
   }
   const shown = otherSuburbs.slice(0, MAX_OTHER_SUBURBS);
   const rest = otherSuburbs.length - shown.length;
@@ -223,7 +233,7 @@ function postcodeScope(postcode: string, otherSuburbs: string[]): string {
     rest > 0
       ? `${shown.join(", ")} and ${rest} other suburb${rest === 1 ? "" : "s"}`
       : joinNames(shown);
-  return `Rent figures are for postcode ${postcode}, which also covers ${list}.`;
+  return `Rents are medians of bonds lodged from ${RENT_PERIOD}, for postcode ${postcode}, which also covers ${list}.`;
 }
 
 function stationKind(type: string): string {
@@ -299,7 +309,7 @@ function SuburbDetailLoader({ suburbKey }: { suburbKey: string }) {
           <button
             type="button"
             onClick={() => router.back()}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-light"
+            className="inline-flex items-center gap-2 rounded-lg bg-solid px-5 py-2.5 text-sm font-medium text-on-solid transition-colors hover:bg-solid-hover"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Go back
@@ -315,7 +325,7 @@ function SuburbDetailLoader({ suburbKey }: { suburbKey: string }) {
 function LoadingSkeleton() {
   return (
     <div className={`min-h-screen ${PAGE_BG}`} role="status" aria-label="Loading suburb">
-      <div className="bg-gradient-to-br from-primary-dark via-primary to-primary-light">
+      <div className="bg-space">
         <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
           <div className="h-4 w-16 rounded bg-white/20" />
           <div className="mt-6 h-8 w-48 animate-pulse-soft rounded bg-white/20" />
@@ -324,9 +334,9 @@ function LoadingSkeleton() {
         <div className="h-[200px] animate-pulse-soft bg-white/5" />
       </div>
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm">
+            <div key={n} className="rounded-xl border border-slate-200/80 bg-card p-6">
               <div className="mb-4 h-4 w-32 animate-pulse-soft rounded bg-slate-200" />
               <div className="space-y-3">
                 {[1, 2, 3].map((r) => (
@@ -432,58 +442,59 @@ function SuburbDetailView({ data }: { data: SuburbDetail }) {
       {/* ---------------------------------------------------------------- */}
       {/* Header + mini map */}
       {/* ---------------------------------------------------------------- */}
-      <section className="bg-gradient-to-br from-primary-dark via-primary to-primary-light">
-        <div className="mx-auto max-w-5xl px-4 pt-5 pb-0 sm:px-6">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-blue-100/80 hover:bg-white/10 hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back
-          </button>
+      <section className="bg-space">
+        <div className="relative overflow-hidden">
+          <HeroDots maxStep={4.7} />
+          <div className="relative mx-auto max-w-5xl px-4 pt-5 pb-0 sm:px-6">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-space-soft hover:bg-white/10 hover:text-white"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Back
+            </button>
 
-          <div className="mt-4 flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
-                {displayName}
-              </h1>
-              <div className="mt-1 flex items-center gap-2 text-blue-100/80">
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-                <span className="text-sm">{postcode}</span>
-                {lat != null && lng != null && (
-                  <span className="text-xs text-blue-200/50">
-                    {lat.toFixed(3)}, {lng.toFixed(3)}
-                  </span>
-                )}
+            <div className="mt-4 flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 data-dots-beside className="max-w-[calc(100vw-206px)] text-3xl font-extrabold text-white sm:max-w-none sm:text-4xl">
+                  {displayName}
+                </h1>
+                <div data-dots-clear className="mt-1 flex items-center gap-2 text-space-soft">
+                  <MapPin className="h-4 w-4" aria-hidden="true" />
+                  <span className="text-sm">{postcode}</span>
+                  {lat != null && lng != null && (
+                    <span className="text-xs text-space-soft">
+                      {lat.toFixed(3)}, {lng.toFixed(3)}
+                    </span>
+                  )}
+                </div>
               </div>
+
+              {s.median_rent_overall != null && (
+                <div data-dots-beside className="w-max sm:rounded-xl sm:bg-white/10 sm:px-5 sm:py-3">
+                  <p className="text-xs text-space-soft">
+                    Median Rent &middot; postcode {postcode}
+                  </p>
+                  <p className="text-2xl font-bold text-white">
+                    ${s.median_rent_overall}
+                    <span className="text-sm font-normal text-space-soft">/wk</span>
+                  </p>
+                </div>
+              )}
             </div>
-
-            {s.median_rent_overall != null && (
-              <div className="rounded-xl bg-white/10 px-5 py-3 backdrop-blur-sm">
-                <p className="text-xs text-blue-100/70">
-                  Median Rent &middot; postcode {postcode}
-                </p>
-                <p className="text-2xl font-bold text-white">
-                  ${s.median_rent_overall}
-                  <span className="text-sm font-normal text-blue-100/70">/wk</span>
-                </p>
-              </div>
-            )}
           </div>
         </div>
 
         {/* Mini map */}
         {lat != null && lng != null && s.median_rent_overall != null && (
-          <div className="h-[200px] sm:h-[250px]">
-            <SuburbMap
-              data={data}
-              workplaceName={workplaceName}
-              workplaceLat={hasWorkplace ? wpLat : null}
-              workplaceLng={hasWorkplace ? wpLng : null}
-              route={route}
-            />
-          </div>
+          <SuburbMap
+            data={data}
+            workplaceName={workplaceName}
+            workplaceLat={hasWorkplace ? wpLat : null}
+            workplaceLng={hasWorkplace ? wpLng : null}
+            route={route}
+          />
         )}
       </section>
 
@@ -493,7 +504,7 @@ function SuburbDetailView({ data }: { data: SuburbDetail }) {
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         {/* What the figures cover */}
         <div className="mb-6 space-y-3">
-          <p className="flex items-start gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-3 text-sm text-slate-600 shadow-sm">
+          <p className="flex items-start gap-2 rounded-xl border border-slate-200/80 bg-card px-4 py-3 text-sm text-slate-600">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <span>{postcodeScope(postcode, otherSuburbs)}</span>
           </p>
@@ -513,7 +524,7 @@ function SuburbDetailView({ data }: { data: SuburbDetail }) {
           )}
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* ---- Rent by bedrooms ---- */}
           <section className={CARD} style={{ animationDelay: "0ms" }}>
             <div className={CARD_TITLE}>
@@ -527,10 +538,16 @@ function SuburbDetailView({ data }: { data: SuburbDetail }) {
               {BEDROOMS.map(({ label, rent: rentKey, median }) => {
                 const rent = s[rentKey];
                 const cityMedian = median ? medians[median] : null;
+                const windowNote = rent != null ? rentWindowNote(data.rent_windows[rentKey]) : null;
 
                 return (
-                  <div key={rentKey} className="flex items-center justify-between">
-                    <span className="text-sm text-slate-600">{label}</span>
+                  <div key={rentKey} className="flex items-center justify-between gap-3">
+                    <span className="text-sm text-slate-600">
+                      {label}
+                      {windowNote && (
+                        <span className="block text-xs text-slate-500">{windowNote}</span>
+                      )}
+                    </span>
                     <div className="flex items-center gap-3">
                       {rent != null ? (
                         <>
@@ -571,7 +588,7 @@ function SuburbDetailView({ data }: { data: SuburbDetail }) {
             {s.median_household_income_weekly != null ? (
               <div className="space-y-3">
                 <p className="text-sm text-slate-500">
-                  Area median household income:{" "}
+                  Area median household income, 2021 Census:{" "}
                   <span className="font-semibold text-slate-900">
                     ${s.median_household_income_weekly}/wk
                   </span>
@@ -621,10 +638,13 @@ function SuburbDetailView({ data }: { data: SuburbDetail }) {
               <div className="space-y-2">
                 {trendYears.map(([year, rent]) => (
                   <div key={year} className="flex items-center gap-3">
-                    <span className="w-10 shrink-0 text-xs text-slate-400">{year}</span>
+                    <span className="w-10 shrink-0 text-xs text-slate-400">
+                      {year}
+                      {year === PART_YEAR && "*"}
+                    </span>
                     <div className="h-5 flex-1 overflow-hidden rounded-full bg-slate-100">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-primary/70 to-primary"
+                        className="h-full rounded-full bg-bar"
                         style={{ width: `${maxTrendRent > 0 ? (rent / maxTrendRent) * 100 : 0}%` }}
                       />
                     </div>
@@ -634,6 +654,9 @@ function SuburbDetailView({ data }: { data: SuburbDetail }) {
                   </div>
                 ))}
               </div>
+              {trendYears.some(([year]) => year === PART_YEAR) && (
+                <p className="mt-2 text-xs text-slate-500">* January to November</p>
+              )}
             </section>
           )}
 
@@ -652,7 +675,7 @@ function SuburbDetailView({ data }: { data: SuburbDetail }) {
                     </span>
                     <div className="h-5 flex-1 overflow-hidden rounded-full bg-slate-100">
                       <div
-                        className="h-full rounded-full bg-accent/80"
+                        className="h-full rounded-full bg-sky"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -715,7 +738,7 @@ function SuburbDetailView({ data }: { data: SuburbDetail }) {
               {s.total_bonds.toLocaleString("en-AU")}
             </p>
             <p className="mt-1 text-sm text-slate-500">
-              Rental bonds lodged in postcode {postcode} (2021–2025)
+              Rental bonds lodged in postcode {postcode} (January 2021 to November 2026)
             </p>
           </section>
         </div>
@@ -737,7 +760,7 @@ function SuburbDetailView({ data }: { data: SuburbDetail }) {
             </div>
 
             {amenities.hasData ? (
-              <div className="grid gap-6 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <PlaceCard
                   icon={<Hospital className="h-5 w-5" aria-hidden="true" />}
                   title="Hospitals & Medical"
@@ -774,7 +797,7 @@ function SuburbDetailView({ data }: { data: SuburbDetail }) {
                 />
               </div>
             ) : (
-              <p className="rounded-xl border border-slate-200/80 bg-white p-6 text-sm text-slate-500 shadow-sm">
+              <p className="rounded-xl border border-slate-200/80 bg-card p-6 text-sm text-slate-500">
                 Amenity data isn&apos;t available for this postcode.
               </p>
             )}
@@ -796,7 +819,7 @@ function SuburbDetailView({ data }: { data: SuburbDetail }) {
             <h2 className="mb-6 text-xl font-bold text-primary">
               Points of Interest
             </h2>
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <PlaceCard
                 icon={<ShoppingCart className="h-5 w-5" aria-hidden="true" />}
                 title="Supermarkets"
@@ -913,6 +936,8 @@ function SuburbMap({
 
   return (
     <MapWrapper
+      heightClass="[--map-h:250px]"
+      resetBeside
       points={points}
       highlighted={highlighted}
       selectedKey={key}

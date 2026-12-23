@@ -9,6 +9,8 @@
 //                                           // rent figures are postcode-level
 //     suburb_names: string[],               // real suburbs sharing the postcode, A-Z
 //     low_sample: boolean,                  // postcode has < 100 bonds
+//     rent_windows: { [rent field]: months } // months of bonds behind each
+//                                           // median; 0 = all since 2021
 //     postcode_centroid: { lat, lng } | null,
 //     nearby_stations: Station[],           // within 2 km of the suburb's own
 //                                           // coords, nearest first, max 5
@@ -24,7 +26,9 @@ import {
   getPostcodeArea,
   getSuburbByKey,
   getSuburbByPostcode,
+  rentWindowMonths,
   sydneyMedianRent,
+  type RentField,
 } from "@/lib/suburbs";
 import {
   getNearbyStations,
@@ -33,6 +37,14 @@ import {
 } from "@/lib/commute";
 
 const CACHE_CONTROL = "public, s-maxage=86400, stale-while-revalidate=604800";
+const RENT_FIELDS: RentField[] = [
+  "median_rent_overall",
+  "median_rent_1bed",
+  "median_rent_2bed",
+  "median_rent_3bed",
+  "median_rent_4bed",
+  "median_rent_5+bed",
+];
 const NEARBY_RADIUS_KM = 2;
 const MAX_NEARBY_STATIONS = 5;
 
@@ -81,6 +93,9 @@ export async function GET(
         suburb,
         suburb_names: area?.suburb_names ?? [],
         low_sample: area?.low_sample ?? false,
+        rent_windows: Object.fromEntries(
+          RENT_FIELDS.map((field) => [field, rentWindowMonths(suburb.postcode, field)]),
+        ),
         postcode_centroid:
           area && area.lat != null && area.lng != null
             ? { lat: area.lat, lng: area.lng }

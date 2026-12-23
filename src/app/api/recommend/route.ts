@@ -57,6 +57,7 @@
 //       per_person_rent: number,
 //       solo_rent: number | null,       // 1-bed (else overall) rent; null when not sharing
 //       savings_vs_solo: number | null, // solo_rent - per_person_rent; null when not sharing
+//       rent_window_months: number,     // months of bonds behind the rent; 0 = all since 2021
 //       rent_estimated: boolean,        // true when a smaller dwelling stood in
 //       is_workplace: boolean,          // workplace is in this postcode
 //       distance_to_workplace_km: number | null, // centroid to workplace, 1 decimal
@@ -74,6 +75,7 @@ import {
   getPostcodeAreas,
   hasCentroid,
   medianRentKey,
+  rentWindowMonths,
   resolveWorkplace,
   type PostcodeArea,
   type RentField,
@@ -96,6 +98,8 @@ interface RecommendedArea {
   lat: number;
   lng: number;
   median_rent: number;
+  /** Months of bonds behind the rent: usually 12; 0 = every month since 2021. */
+  rent_window_months: number;
   rent_stress_pct: number;
   rating: RentStressRating | null;
   total_bonds: number;
@@ -138,12 +142,12 @@ function resolveSharedRent(
   userBedrooms: number | null,
   sharingCount: number,
   shareBedroom: boolean,
-): { totalRent: number; perPersonRent: number; rentEstimated: boolean } | null {
+): { field: RentField; totalRent: number; perPersonRent: number; rentEstimated: boolean } | null {
   if (sharingCount <= 1) {
     const key: RentField = userBedrooms ? medianRentKey(userBedrooms) : "median_rent_overall";
     const rent = area[key];
     if (rent == null) return null;
-    return { totalRent: rent, perPersonRent: rent, rentEstimated: false };
+    return { field: key, totalRent: rent, perPersonRent: rent, rentEstimated: false };
   }
 
   // Shared mode: which bedroom count to look up
@@ -155,9 +159,11 @@ function resolveSharedRent(
 
   // Try target beds, then fall back downward
   for (let beds = targetBeds; beds >= minBeds; beds--) {
-    const rent = area[medianRentKey(beds)];
+    const field = medianRentKey(beds);
+    const rent = area[field];
     if (rent != null) {
       return {
+        field,
         totalRent: rent,
         perPersonRent: Math.round((rent / sharingCount) * 10) / 10,
         rentEstimated: beds !== targetBeds,
@@ -215,7 +221,7 @@ export async function GET(request: NextRequest) {
 
       const resolved = resolveSharedRent(area, bedrooms, sharingCount, shareBedroom);
       if (!resolved) continue;
-      const { totalRent, perPersonRent, rentEstimated } = resolved;
+      const { field, totalRent, perPersonRent, rentEstimated } = resolved;
 
       // income mode: share of income. budget mode: share of the budget.
       if (mode === "budget" && perPersonRent > income) continue; // over budget
@@ -243,6 +249,7 @@ export async function GET(request: NextRequest) {
         lat: area.lat,
         lng: area.lng,
         median_rent: perPersonRent,
+        rent_window_months: rentWindowMonths(area.postcode, field),
         rent_stress_pct: pct,
         rating: mode === "income" ? getRentStressRating(pct) : null,
         total_bonds: area.total_bonds,

@@ -95,7 +95,7 @@ describe("GET /api/suburbs/[suburbKey]", () => {
     expect(status).toBe(200);
     expect(body.suburb.suburb_key).toBe("Parramatta_2150");
     expect(body.suburb.postcode).toBe("2150");
-    expect(body.suburb.median_rent_overall).toBe(550);
+    expect(body.suburb.median_rent_overall).toBe(700);
     expect(body.suburb_names).toEqual(["Harris Park", "Parramatta"]);
     expect(body.low_sample).toBe(false);
     expect(body.postcode_centroid).toEqual({

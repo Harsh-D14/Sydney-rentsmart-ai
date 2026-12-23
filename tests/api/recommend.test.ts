@@ -101,9 +101,9 @@ describe("GET /api/recommend income mode", () => {
     const parramatta = (body.suburbs as Area[]).find((a) => a.postcode === "2150")!;
     expect(parramatta.suburb_name).toBe("Parramatta");
     expect(parramatta.total_rent).toBe(getPostcodeArea("2150")!.median_rent_2bed);
-    expect(parramatta.total_rent).toBe(550);
-    expect(parramatta.rent_stress_pct).toBe(27.5);
-    expect(parramatta.rating).toBe("manageable");
+    expect(parramatta.total_rent).toBe(720);
+    expect(parramatta.rent_stress_pct).toBe(36);
+    expect(parramatta.rating).toBe("stressed");
   });
 
   it("drops areas whose rent exceeds the whole income", async () => {
@@ -160,18 +160,18 @@ describe("GET /api/recommend sharing", () => {
   it("splits the 2-bed rent between two people and reports the saving", async () => {
     const { body } = await call("?income=1500&sharing=2");
     const parramatta = (body.suburbs as Area[]).find((a) => a.postcode === "2150")!;
-    expect(parramatta.total_rent).toBe(550); // 2-bed
-    expect(parramatta.per_person_rent).toBe(275);
-    expect(parramatta.solo_rent).toBe(500); // 1-bed
-    expect(parramatta.savings_vs_solo).toBe(225);
+    expect(parramatta.total_rent).toBe(720); // 2-bed
+    expect(parramatta.per_person_rent).toBe(360);
+    expect(parramatta.solo_rent).toBe(650); // 1-bed
+    expect(parramatta.savings_vs_solo).toBe(290);
     expect(parramatta.rent_estimated).toBe(false);
   });
 
   it("uses the 1-bed rent for two people sharing a bedroom", async () => {
     const { body } = await call("?income=1500&sharing=2&share_bedroom=1");
     const parramatta = (body.suburbs as Area[]).find((a) => a.postcode === "2150")!;
-    expect(parramatta.total_rent).toBe(500);
-    expect(parramatta.per_person_rent).toBe(250);
+    expect(parramatta.total_rent).toBe(650);
+    expect(parramatta.per_person_rent).toBe(325);
   });
 });
 

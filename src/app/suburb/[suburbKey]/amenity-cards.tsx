@@ -142,7 +142,7 @@ export function PlaceCard({
   const visible = expanded ? items : items.slice(0, INITIAL_COUNT);
 
   return (
-    <section className="rounded-xl border border-slate-200/80 bg-white shadow-sm">
+    <section className="rounded-xl border border-slate-200/80 bg-card">
       <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
         <span className="text-primary">{icon}</span>
         <h3 className="text-sm font-semibold text-primary">{title}</h3>
@@ -192,7 +192,7 @@ export function EmergencyServicesCard({
   const visible = expanded ? combined : combined.slice(0, INITIAL_COUNT);
 
   return (
-    <section className="rounded-xl border border-slate-200/80 bg-white shadow-sm">
+    <section className="rounded-xl border border-slate-200/80 bg-card">
       <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
         <Shield className="h-5 w-5 text-primary" aria-hidden="true" />
         <h3 className="text-sm font-semibold text-primary">Emergency Services</h3>

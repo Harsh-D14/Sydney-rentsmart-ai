@@ -4,6 +4,7 @@ import {
   resolveWorkplace,
   sydneyMedianRent,
   LOW_SAMPLE_BOND_THRESHOLD,
+  RENT_PERIOD,
   type PostcodeArea,
   type RentField,
 } from "./suburbs";
@@ -15,6 +16,12 @@ import {
 function sortedBy<T>(arr: T[], fn: (item: T) => number, desc = false): T[] {
   return [...arr].sort((a, b) => (desc ? fn(b) - fn(a) : fn(a) - fn(b)));
 }
+
+/** Latest year in rent_trend and the one before it. */
+const LAST = String(
+  Math.max(...getPostcodeAreas().flatMap((a) => Object.keys(a.rent_trend).map(Number))),
+);
+const PREV = String(Number(LAST) - 1);
 
 const num = (n: number) => n.toLocaleString("en-AU");
 
@@ -33,17 +40,16 @@ function label(a: PostcodeArea): string {
 function rentGrowth(a: PostcodeArea): { abs: number; pct: number } | null {
   const t = a.rent_trend;
   const r22 = t["2022"];
-  const r25 = t["2025"];
-  if (!r22 || !r25 || r22 < 100) return null;
-  return { abs: r25 - r22, pct: Math.round(((r25 - r22) / r22) * 100) };
+  const latest = t[LAST];
+  if (!r22 || !latest || r22 < 100) return null;
+  return { abs: latest - r22, pct: Math.round(((latest - r22) / r22) * 100) };
 }
 
-function rentChange2425(a: PostcodeArea): number | null {
-  const t = a.rent_trend;
-  const r24 = t["2024"];
-  const r25 = t["2025"];
-  if (r24 == null || r25 == null) return null;
-  return r25 - r24;
+function rentChangeLatest(a: PostcodeArea): number | null {
+  const before = a.rent_trend[PREV];
+  const latest = a.rent_trend[LAST];
+  if (before == null || latest == null) return null;
+  return latest - before;
 }
 
 // ---------------------------------------------------------------------------
@@ -94,6 +100,9 @@ function buildDataSummary(): string {
     `Total: ${totals.postcodeCount} postcodes, ${num(totals.totalBonds)} rental bonds analysed.`,
   );
   lines.push(
+    `Median rents cover bonds lodged ${RENT_PERIOD.from} to ${RENT_PERIOD.to}, or a longer period where fewer than 30 were lodged. Bond counts cover every year. The ${LAST} trend figure runs to ${RENT_PERIOD.to}.`,
+  );
+  lines.push(
     `All figures are per POSTCODE. Each line names the postcode's main suburb; every suburb sharing that postcode has the same figures.`,
   );
   lines.push(
@@ -142,24 +151,24 @@ function buildDataSummary(): string {
     .filter((x): x is { a: PostcodeArea; g: { abs: number; pct: number } } => x.g != null)
     .sort((x, y) => y.g.pct - x.g.pct);
 
-  lines.push("FASTEST RENT GROWTH (2022→2025):");
+  lines.push(`FASTEST RENT GROWTH (2022→${LAST}):`);
   for (const { a, g } of growthList.slice(0, 15)) {
     lines.push(
-      `  ${label(a)}: +${g.pct}% (+$${g.abs}/wk) [$${a.rent_trend["2022"]}→$${a.rent_trend["2025"]}]`,
+      `  ${label(a)}: +${g.pct}% (+$${g.abs}/wk) [$${a.rent_trend["2022"]}→$${a.rent_trend[LAST]}]`,
     );
   }
   lines.push("");
 
   // --- Rents dropping ---
   const dropList = reliable
-    .map((a) => ({ a, ch: rentChange2425(a) }))
+    .map((a) => ({ a, ch: rentChangeLatest(a) }))
     .filter((x): x is { a: PostcodeArea; ch: number } => x.ch != null && x.ch < 0)
     .sort((x, y) => x.ch - y.ch);
 
-  lines.push("RENTS DROPPING (2024→2025):");
+  lines.push(`RENTS DROPPING (${PREV}→${LAST}):`);
   for (const { a, ch } of dropList.slice(0, 15)) {
     lines.push(
-      `  ${label(a)}: -$${Math.abs(ch)}/wk [$${a.rent_trend["2024"]}→$${a.rent_trend["2025"]}]`,
+      `  ${label(a)}: -$${Math.abs(ch)}/wk [$${a.rent_trend[PREV]}→$${a.rent_trend[LAST]}]`,
     );
   }
   if (dropList.length === 0) lines.push("  None.");
@@ -168,14 +177,14 @@ function buildDataSummary(): string {
   // --- Stable rents in big postcodes ---
   const stableList = reliable
     .filter((a) => {
-      const ch = rentChange2425(a);
+      const ch = rentChangeLatest(a);
       return ch != null && Math.abs(ch) <= 20 && a.total_bonds > 500;
     })
     .sort((x, y) => y.total_bonds - x.total_bonds);
 
-  lines.push("STABLE RENTS (2024→2025, postcodes with 500+ bonds):");
+  lines.push(`STABLE RENTS (${PREV}→${LAST}, postcodes with 500+ bonds):`);
   for (const a of stableList.slice(0, 15)) {
-    const ch = rentChange2425(a)!;
+    const ch = rentChangeLatest(a)!;
     const sign = ch >= 0 ? "+" : "-";
     lines.push(
       `  ${label(a)}: ${sign}$${Math.abs(ch)}/wk, $${a.median_rent_overall}/wk, ${num(a.total_bonds)} bonds`,

@@ -1,17 +1,215 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-primary: #1e3a5f;
-  --color-primary-light: #2a5080;
-  --color-primary-dark: #152a45;
-  --color-accent: #f97316;
-  --color-accent-light: #fb923c;
-  --color-accent-dark: #ea580c;
-  --font-sans: var(--font-inter);
+/*
+ * Colours. The names describe the job, not the colour, so each display mode
+ * below only has to give the same names new values:
+ *   page     behind everything          card      boxes on the page
+ *   primary  headings and links         solid     filled buttons, active tabs
+ *   accent   the one main button        space     the dark banner
+ * Tailwind's slate, amber, red... scales are redefined per mode as well.
+ */
+@theme {
+  --color-page: #e9eef2;
+  --color-card: #ffffff;
+  --color-primary: #14202b;
+  --color-solid: #14202b;
+  --color-solid-hover: #2b3b49;
+  --color-on-solid: #ffffff;
+  --color-accent: #ffbd3d;
+  --color-accent-hover: #f5ad1f;
+  --color-on-accent: #14202b;
+  --color-sky: #6fa8e6;
+  --color-space: #04060b;
+  --color-space-soft: #c3d1e2;
+  --color-foot: #14202b;
+  --color-foot-soft: #c3ccd8;
+  --color-bar: #14202b;
+
+  /* Tailwind's own greys, red and green, darkened until small text is easy to read */
+  --color-slate-400: #5b6c7b;
+  --color-slate-500: #4b5d6c;
+  --color-red-500: #c42222;
+  --color-emerald-600: #067a55;
+
+  --radius-2xl: 10px;
   --animate-fade-in: fade-in 0.5s ease-out both;
   --animate-slide-up: slide-up 0.4s ease-out both;
   --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
 }
+
+@theme inline {
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+  /* Drawn by Leaflet, so these cannot be Tailwind classes */
+  --map-ring: #14202b;
+  --map-tiles: none;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Dark                                                                      */
+/* ------------------------------------------------------------------------- */
+
+html[data-mode="dark"] {
+  color-scheme: dark;
+  --map-tiles: brightness(0.68) saturate(0.8);
+
+  --color-page: #0c141c;
+  --color-card: #16222d;
+  --color-primary: #eef3f7;
+  --color-solid: #e9eef2;
+  --color-solid-hover: #ffffff;
+  --color-on-solid: #14202b;
+  --color-foot: #060b10;
+  --color-bar: #c5d3e0;
+
+  --color-slate-50: #1d2b38;
+  --color-slate-100: #233342;
+  --color-slate-200: #30414f;
+  --color-slate-300: #43566a;
+  --color-slate-400: #9fb0c0;
+  --color-slate-500: #a9b9c8;
+  --color-slate-600: #bccad6;
+  --color-slate-700: #d5dfe7;
+  --color-slate-800: #eef3f7;
+  --color-slate-900: #eef3f7;
+
+  --color-amber-50: #2c2410;
+  --color-amber-200: #5c4814;
+  --color-amber-400: #ffd27a;
+  --color-amber-500: #ffd27a;
+  --color-amber-600: #ffd27a;
+  --color-amber-700: #ffd27a;
+  --color-amber-800: #ffd27a;
+  --color-emerald-50: #10291f;
+  --color-emerald-200: #1f5a43;
+  --color-emerald-500: #5fdba6;
+  --color-emerald-600: #5fdba6;
+  --color-emerald-700: #5fdba6;
+  --color-orange-50: #2f1d10;
+  --color-orange-200: #6b4322;
+  --color-orange-500: #ffb27d;
+  --color-orange-700: #ffb27d;
+  --color-red-50: #331719;
+  --color-red-200: #6b2a2d;
+  --color-red-400: #ff9a94;
+  --color-red-500: #ff9a94;
+  --color-red-700: #ff9a94;
+  --color-purple-50: #271d3d;
+  --color-purple-100: #271d3d;
+  --color-purple-500: #c9abff;
+  --color-purple-600: #c9abff;
+  --color-purple-700: #c9abff;
+  --color-blue-50: #15273c;
+  --color-blue-100: #1c3450;
+  --color-blue-200: #2b4a6c;
+  --color-blue-400: #93c3f6;
+  --color-blue-500: #93c3f6;
+  --color-blue-600: #93c3f6;
+  --color-blue-700: #93c3f6;
+}
+
+/* ------------------------------------------------------------------------- */
+/* High contrast: black, white, one yellow, and a line around everything     */
+/* ------------------------------------------------------------------------- */
+
+html[data-mode="contrast"] {
+  color-scheme: dark;
+  --map-ring: #000000;
+  --map-tiles: grayscale(1) brightness(1.12);
+
+  --color-page: #000000;
+  --color-card: #000000;
+  --color-primary: #ffffff;
+  --color-solid: #ffd84d;
+  --color-solid-hover: #ffe68a;
+  --color-on-solid: #000000;
+  --color-accent: #ffd84d;
+  --color-accent-hover: #ffe68a;
+  --color-on-accent: #000000;
+  --color-sky: #a8d4ff;
+  --color-space: #000000;
+  --color-space-soft: #ffffff;
+  --color-foot: #000000;
+  --color-foot-soft: #ffffff;
+  --color-bar: #ffffff;
+
+  --color-slate-50: #000000;
+  --color-slate-100: #000000;
+  --color-slate-200: #ffffff;
+  --color-slate-300: #ffffff;
+  --color-slate-400: #ffffff;
+  --color-slate-500: #ffffff;
+  --color-slate-600: #ffffff;
+  --color-slate-700: #ffffff;
+  --color-slate-800: #ffffff;
+  --color-slate-900: #ffffff;
+
+  --color-amber-50: #000000;
+  --color-amber-200: #ffd84d;
+  --color-amber-400: #ffd84d;
+  --color-amber-500: #ffd84d;
+  --color-amber-600: #ffd84d;
+  --color-amber-700: #ffd84d;
+  --color-amber-800: #ffd84d;
+  --color-emerald-50: #000000;
+  --color-emerald-200: #6bffb0;
+  --color-emerald-500: #6bffb0;
+  --color-emerald-600: #6bffb0;
+  --color-emerald-700: #6bffb0;
+  --color-orange-50: #000000;
+  --color-orange-200: #ffb980;
+  --color-orange-500: #ffb980;
+  --color-orange-700: #ffb980;
+  --color-red-50: #000000;
+  --color-red-200: #ffaaa5;
+  --color-red-400: #ffaaa5;
+  --color-red-500: #ffaaa5;
+  --color-red-700: #ffaaa5;
+  --color-purple-50: #000000;
+  --color-purple-100: #000000;
+  --color-purple-500: #dcc6ff;
+  --color-purple-600: #dcc6ff;
+  --color-purple-700: #dcc6ff;
+  --color-blue-50: #000000;
+  --color-blue-100: #000000;
+  --color-blue-200: #a8d4ff;
+  --color-blue-400: #a8d4ff;
+  --color-blue-500: #a8d4ff;
+  --color-blue-600: #a8d4ff;
+  --color-blue-700: #a8d4ff;
+}
+
+[data-mode="contrast"] :is(.bg-card.border, button.border, input, select, article) {
+  border-width: 2px;
+}
+[data-mode="contrast"] :is(.bg-card.border:not([class*="border-blue"]), article) {
+  border-color: #fff;
+}
+[data-mode="contrast"] article.border-primary {
+  border-color: #ffd84d; /* the one shown on the map */
+}
+/* Shapes that were told apart by a faint fill get an outline instead */
+[data-mode="contrast"] :is(.bg-slate-50, .bg-slate-100):not(input, select) {
+  box-shadow: inset 0 0 0 1px #fff;
+}
+[data-mode="contrast"] [aria-current="page"] {
+  outline: 2px solid #ffd84d;
+  outline-offset: -2px;
+}
+[data-mode="contrast"] :is(article a, footer a, main p a) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[data-mode="contrast"] ::placeholder {
+  opacity: 0.85;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Movement                                                                  */
+/* ------------------------------------------------------------------------- */
 
 @keyframes fade-in {
   from {
@@ -44,33 +242,99 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 body {
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--color-page);
+  color: var(--color-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Pulsing marker for selected suburb on map */
+/* The maker's mark: the ink eagle on light, the round logo on dark, where the
+   ink eagle would disappear. Both are in the page, so there is no flash. */
+.mark-on-dark,
+[data-mode="dark"] .mark-on-light,
+[data-mode="contrast"] .mark-on-light {
+  display: none;
+}
+[data-mode="dark"] .mark-on-dark,
+[data-mode="contrast"] .mark-on-dark {
+  display: block;
+}
+.logo-tile {
+  stroke: transparent;
+}
+[data-mode="dark"] .logo-tile {
+  stroke: #ffffff55;
+}
+[data-mode="contrast"] .logo-tile {
+  stroke: #fff;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Map (Leaflet draws these outside React; "html" outranks its stylesheet)   */
+/* ------------------------------------------------------------------------- */
+
+html .leaflet-container {
+  font-family: inherit;
+}
+/* The streets are turned down at night, the rent circles are not */
+.leaflet-tile-pane {
+  filter: var(--map-tiles);
+}
+html .leaflet-popup-content-wrapper,
+html .leaflet-popup-tip,
+html .leaflet-tooltip,
+html .leaflet-bar a,
+html .leaflet-container .leaflet-control-attribution {
+  background: var(--color-card);
+  color: var(--color-primary);
+}
+html .leaflet-bar a {
+  border-color: var(--color-slate-200);
+}
+html .leaflet-popup-content p {
+  margin: 2px 0;
+}
+html .leaflet-container a.leaflet-popup-close-button {
+  color: var(--color-primary);
+}
+html .leaflet-container .leaflet-control-attribution a {
+  color: var(--color-blue-700);
+}
+[data-mode="contrast"] .leaflet-popup-content-wrapper,
+[data-mode="contrast"] .leaflet-tooltip,
+[data-mode="contrast"] .leaflet-bar {
+  border: 2px solid #fff;
+}
+
+/* Selected suburb: a white dot, an ink ring, and yellow for "home" */
 .marker-pulse {
   width: 28px;
   height: 28px;
-  background: #f97316;
-  border: 3px solid #fff;
+  background: #fff;
+  border: 5px solid #14202b;
   border-radius: 50%;
-  box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.4);
-  animation: marker-pulse 1.5s ease-in-out infinite;
+  box-shadow: 0 0 0 5px #ffbd3d;
+  animation: marker-pulse 1.8s ease-in-out infinite;
 }
 
 @keyframes marker-pulse {
   0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.4);
+    box-shadow: 0 0 0 5px #ffbd3d;
   }
   50% {
-    transform: scale(1.4);
-    opacity: 0.7;
-    box-shadow: 0 0 0 14px rgba(249, 115, 22, 0);
+    box-shadow: 0 0 0 9px #ffbd3daa;
   }
 }
 
@@ -78,23 +342,31 @@ body {
 .workplace-marker {
   width: 18px;
   height: 18px;
-  background: #1e3a5f;
+  background: #14202b;
   border: 2.5px solid #fff;
   transform: rotate(45deg);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
-/* Workplace tooltip */
-.workplace-tooltip.leaflet-tooltip {
-  background: #1e3a5f;
+html .workplace-tooltip.leaflet-tooltip {
+  background: #14202b;
   color: #fff;
   border: none;
   font-weight: 600;
-  font-size: 10px;
+  font-size: 11px;
   padding: 2px 8px;
   border-radius: 4px;
   white-space: nowrap;
 }
 .workplace-tooltip.leaflet-tooltip::before {
   display: none;
+}
+
+/* High contrast: rent level 1 to 4 written inside each circle */
+.rent-number {
+  text-align: center;
+  line-height: 20px;
+  color: #000;
+  font-size: 16px;
+  font-weight: 800;
+  pointer-events: none;
 }

@@ -29,6 +29,8 @@ export interface RecommendedArea {
   lat: number;
   lng: number;
   median_rent: number;
+  /** Months of bonds behind the rent: usually 12; 0 = every month since 2021. */
+  rent_window_months: number;
   rent_stress_pct: number;
   rating: "comfortable" | "manageable" | "stressed" | "severe" | null;
   total_bonds: number;

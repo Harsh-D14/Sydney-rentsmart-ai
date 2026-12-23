@@ -21,6 +21,7 @@ import {
   Briefcase,
   MapPin,
 } from "lucide-react";
+import { rentWindowNote } from "@/lib/rent-window";
 import { stressBand } from "@/lib/stress";
 import { budgetBand, type AreaEnriched, type SortMode } from "./types";
 
@@ -106,6 +107,7 @@ export default function AreaCard({
   const topType = topDwellingType(s.dwelling_types);
   const otherNames = s.suburb_names.filter((n) => n !== s.suburb_name);
   const showCommute = hasWorkplace && !s.is_workplace && s.commute_min !== null;
+  const windowNote = rentWindowNote(s.rent_window_months);
   const spare = Math.max(0, Math.round(weeklyAmount - s.median_rent));
 
   return (
@@ -114,8 +116,8 @@ export default function AreaCard({
       onClick={onSelect}
       className={`animate-slide-up relative cursor-pointer overflow-hidden rounded-xl transition-all ${
         isSelected
-          ? "border-2 border-blue-400 bg-blue-50/50 shadow-md"
-          : "border border-slate-200/80 bg-white shadow-sm hover:shadow-md hover:border-slate-300"
+          ? "border-2 border-primary bg-card"
+          : "border border-slate-200/80 bg-card hover:border-slate-300"
       }`}
       style={{ animationDelay: `${Math.min(i, 10) * 50}ms` }}
     >
@@ -124,7 +126,7 @@ export default function AreaCard({
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             {i < 3 && (
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-solid text-xs font-bold text-on-solid">
                 <span className="sr-only">Rank </span>
                 {i + 1}
               </span>
@@ -159,7 +161,7 @@ export default function AreaCard({
                   )}
                   {s.low_sample && (
                     <span
-                      className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700"
+                      className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700"
                       title="Fewer than 100 rental bonds behind this figure, so the median is less reliable"
                     >
                       <AlertTriangle className="h-3 w-3" />
@@ -174,7 +176,7 @@ export default function AreaCard({
 
           <div className="flex shrink-0 items-center gap-2">
             {/* Stress band (income mode) or budget band (budget mode) */}
-            <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge.badge} ${badge.text}`}>
+            <span className={`inline-flex items-center rounded-lg border px-2.5 py-0.5 text-xs font-semibold ${badge.badge} ${badge.text}`}>
               {badge.label}
             </span>
 
@@ -220,6 +222,7 @@ export default function AreaCard({
               <span className="text-base font-bold text-primary">${s.median_rent}/wk</span>
             </div>
           )}
+          {windowNote && <span className="text-xs text-slate-500">{windowNote}</span>}
           {band ? (
             <div className="flex items-center gap-1.5">
               <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${band.dot}`} />
