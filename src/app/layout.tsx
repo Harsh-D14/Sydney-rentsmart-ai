@@ -14,13 +14,16 @@ const TITLE = "Sydney RentSmart AI — Find Affordable Sydney Areas";
 const DESCRIPTION =
   "Find Sydney areas you can actually afford. Sydney RentSmart AI uses NSW Fair Trading rental bond data and ABS Census income statistics to show renters which postcode areas match their rent budget or income, bedroom needs and workplace location.";
 
-// No metadataBase, canonical URL or social image: the production domain is
-// not fixed in the code, so nothing here points at a URL.
+// "./" resolves against each page's own path, so every page names itself as
+// canonical on this domain, including when opened at the old Vercel address.
 export const metadata: Metadata = {
+  metadataBase: new URL("https://rentsmart.harshvardan.com"),
+  alternates: { canonical: "./" },
   title: TITLE,
   description: DESCRIPTION,
   applicationName: "Sydney RentSmart AI",
   openGraph: {
+    url: "./",
     title: TITLE,
     description: DESCRIPTION,
     siteName: "Sydney RentSmart AI",
